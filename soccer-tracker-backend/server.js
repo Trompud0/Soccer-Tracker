@@ -5,6 +5,7 @@ import { query } from './db.js';
 import authRoutes from './routes/auth.js';
 import favoritesRoutes from './routes/favorites.js';
 import matchesRoutes from './routes/matches.js';
+import teamSearchRoutes from './routes/teamSearch.js';
 
 
 dotenv.config();
@@ -24,6 +25,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/favorites', favoritesRoutes);
 app.use('/api/matches', matchesRoutes);
+app.use('/api/teams', teamSearchRoutes);
+
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
