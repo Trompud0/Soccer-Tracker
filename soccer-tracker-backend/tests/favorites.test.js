@@ -17,7 +17,7 @@ describe('Favorites Endpoints (/api/favorites)', () => {
     };
 
     beforeAll(async () => {
-        // Clean up any leftover test user (CASCADE automatically deletes their followed_teams!)
+        // Clean up any existing test user to ensure a fresh start (CASCADE delete will also remove any followed teams)
         await query('DELETE FROM users WHERE email = $1', [testUser.email]);
 
         // 1. Register the test user
@@ -44,12 +44,10 @@ describe('Favorites Endpoints (/api/favorites)', () => {
 
     // TEST 2: Follow a Team (POST)
     it('should allow a logged-in user to follow a team', async () => {
-        // TODO 1: Send a POST request to '/api/favorites'
         const res = await request(app) 
           .post('/api/favorites')
           .set('Authorization', `Bearer ${authToken}`)
           .send(sampleTeam);
-        // Attach `.set('Authorization', `Bearer ${authToken}`)` and `.send(sampleTeam)`
 
         expect(res.statusCode).toEqual(201);
         expect(res.body.team_name).toBe('Arsenal');
@@ -68,8 +66,6 @@ describe('Favorites Endpoints (/api/favorites)', () => {
 
     // TEST 4: Get Followed Teams & Unfollow (GET + DELETE)
     it('should fetch followed teams and then delete one', async () => {
-        // TODO 2: Send a GET request to '/api/favorites' with the Authorization header
-        // Verify `res.statusCode` is 200 and `res.body.length` is 1.
         const getFollowed = await request(app)
           .get('/api/favorites')
           .set('Authorization', `Bearer ${authToken}`);
@@ -83,7 +79,5 @@ describe('Favorites Endpoints (/api/favorites)', () => {
           .set('Authorization', `Bearer ${authToken}`);
 
         expect(unfollowRes.statusCode).toEqual(200);
-        // TODO 3: Send a DELETE request to `/api/favorites/${sampleTeam.team_id}` with the Authorization header
-        // Verify `deleteRes.statusCode` is 200!
     });
 });

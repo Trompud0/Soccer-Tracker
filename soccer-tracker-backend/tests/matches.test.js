@@ -44,11 +44,7 @@ describe('Matches Cache Endpoint (/api/matches/:fixtureId)', () => {
         expect(firstRes.body.source).toBe('api');
         expect(global.fetch).toHaveBeenCalledTimes(1);
 
-        // TODO: Make a 2nd request to `/api/matches/${testFixtureId}` right away!
-        // Assert that:
-        // 1. `secondRes.statusCode` is 200
-        // 2. `secondRes.body.source` is 'cache'
-        // 3. `global.fetch` was STILL only called 1 time total (`expect(global.fetch).toHaveBeenCalledTimes(1)`)!
+        // 2nd Request -> Cache hit, should NOT call global.fetch again
         const secondRes = await request(app).get(`/api/matches/${testFixtureId}`);
         expect(secondRes.statusCode).toEqual(200);
         expect(secondRes.body.source).toBe('cache');
