@@ -1,0 +1,95 @@
+import { useState } from "react";
+
+export default function AuthForm({ onAuthSuccess }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [username, setUsername] = useState("");
+  const [isLogin, setIsLogin] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
+
+
+    try {
+      const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password, username }),
+      });
+
+      const data = await response.json();
+      console.log('Success:', data);
+
+      if (!response.ok) {
+          throw new Error(data.error || `Server error: ${response.status}`);
+      }
+
+      onAuthSuccess(data.user, data.token); // Call the onAuthSuccess prop with user data and token
+    } catch (error) {
+      setError(error.message || 'An error occurred. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <div className="auth-form-container">
+        <form onSubmit={handleSubmit} className="auth-form">
+            <h2>{isLogin ? 'Login' : 'Register'}</h2>
+            {!isLogin && (
+                <div className="form-group">
+                    <label htmlFor="username">Username:</label>
+                    <input
+                        type="text"
+                        id="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
+                </div>
+            )}
+            <div className="form-group">
+                <label htmlFor="email">Email:</label>
+                <input
+                    type="email"
+                    id="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                />
+            </div>
+            <div className="form-group">
+                <label htmlFor="password">Password:</label>
+                <input
+                    type="password"
+                    id="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                />
+            </div>
+            {error && <p className="error">{error}</p>}
+            <button type="submit" disabled={isLoading}>
+                {isLoading ? 'Processing...' : isLogin ? 'Login' : 'Register'}
+            </button>
+        </form>
+        <button
+          type="button"
+          onClick={() => {
+          setIsLogin(!isLogin);
+          setError("");
+          }}
+        >
+          {isLogin ? "Need an account? Register" : "Already have an account? Login"}
+        </button>
+    </div>
+  );
+
+}
