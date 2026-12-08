@@ -6,6 +6,7 @@ import { query } from '../db.js';
 const router = express.Router();
 
 //Registration route
+//Update this route so that a new user also receives a JWT token upon successful registration, similar to the login route. This will allow the user to be automatically logged in after registering.
 router.post('/register', async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -35,9 +36,19 @@ router.post('/register', async (req, res) => {
             [username, email, passwordHash]
         );
 
+        const createdUser = newUser.rows[0];
+
+        // Generate a secure JWT badge valid for 24 hours
+        const token = jwt.sign(
+            { userId: createdUser.id, username: createdUser.username },
+            process.env.JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
         res.status(201).json({
             message: "User registered successfully!",
-            user: newUser.rows[0]
+            user: createdUser,
+            token
         });
 
     } catch (err) {

@@ -21,7 +21,7 @@ describe('Authentication Endpoints', () => {
     });
 
     // Test Successful Registration
-    it('should register a new user and return 201', async () => {
+    it('should register a new user and return 201, as well as a JWT token', async () => {
         const res = await request(app)
             .post('/api/auth/register')
             .send(testUser);
@@ -29,6 +29,7 @@ describe('Authentication Endpoints', () => {
         expect(res.statusCode).toEqual(201);
         expect(res.body.user).toHaveProperty('id');
         expect(res.body.user.email).toBe(testUser.email);
+        expect(res.body).toHaveProperty('token');
     });
 
     // Test Reject Duplicate Registration
