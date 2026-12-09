@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import AuthForm from './components/AuthForm'
+import Dashboard from './components/Dashboard'
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('token'));
@@ -26,6 +27,7 @@ function App() {
             localStorage.removeItem('user');
             localStorage.removeItem('token');
           }}>Logout</button>
+          <Dashboard user={user} token={localStorage.getItem('token')} />
         </div>
       ) : (   
         <AuthForm onAuthSuccess={handleAuthSuccess} />
