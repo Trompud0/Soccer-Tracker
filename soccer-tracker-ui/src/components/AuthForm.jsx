@@ -25,7 +25,6 @@ export default function AuthForm({ onAuthSuccess }) {
       });
 
       const data = await response.json();
-      console.log('Success:', data);
 
       if (!response.ok) {
           throw new Error(data.error || `Server error: ${response.status}`);
@@ -40,55 +39,67 @@ export default function AuthForm({ onAuthSuccess }) {
   }
 
   return (
-    <div className="auth-form-container">
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <h2>{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
+        <p className="auth-subtitle">
+          {isLogin ? 'Sign in to track your favorite clubs' : 'Join PitchPulse to follow live matches'}
+        </p>
+
         <form onSubmit={handleSubmit} className="auth-form">
-            <h2>{isLogin ? 'Login' : 'Register'}</h2>
-            {!isLogin && (
-                <div className="form-group">
-                    <label htmlFor="username">Username:</label>
-                    <input
-                        type="text"
-                        id="username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                    />
-                </div>
-            )}
+          {!isLogin && (
             <div className="form-group">
-                <label htmlFor="email">Email:</label>
-                <input
-                    type="email"
-                    id="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
+              <label htmlFor="username">Username</label>
+              <input
+                type="text"
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
             </div>
-            <div className="form-group">
-                <label htmlFor="password">Password:</label>
-                <input
-                    type="password"
-                    id="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
-            </div>
-            {error && <p className="error">{error}</p>}
-            <button type="submit" disabled={isLoading}>
-                {isLoading ? 'Processing...' : isLogin ? 'Login' : 'Register'}
-            </button>
+          )}
+
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          {error && <p className="error">{error}</p>}
+
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? 'Processing...' : isLogin ? 'Login' : 'Register'}
+          </button>
         </form>
+
         <button
           type="button"
+          className="btn-secondary auth-toggle"
           onClick={() => {
-          setIsLogin(!isLogin);
-          setError("");
+            setIsLogin(!isLogin);
+            setError('');
           }}
         >
-          {isLogin ? "Need an account? Register" : "Already have an account? Login"}
+          {isLogin ? 'Need an account? Register' : 'Already have an account? Login'}
         </button>
+      </div>
     </div>
   );
 
