@@ -27,6 +27,17 @@ body {
   padding-bottom: 0;
 }
 
+select {
+  background-color: #0b1120;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
 /* Full-Width Sticky Header */
 .navbar {
   width: 100%;

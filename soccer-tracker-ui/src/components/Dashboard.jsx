@@ -6,6 +6,7 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
   const [feedMatches, setFeedMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [filterTeamId, setFilterTeamId] = useState('ALL'); 
 
   const [selectedTeam, setSelectedTeam] = useState(() => {
     const saved = sessionStorage.getItem('selectedTeam');
@@ -107,6 +108,8 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
     }
   };
 
+  const displayMatches = filterTeamId === 'ALL' ? feedMatches : feedMatches.filter(m => m.teams.home.id === Number(filterTeamId) || m.teams.away.id === Number(filterTeamId));
+
   return (
     <div className="dashboard-grid">
       {/* LEFT COLUMN: Main Feed, Team Schedule, or Match Details */}
@@ -126,7 +129,20 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
           />
         ) : (
           <section>
-            <h2>Your Teams' Matches</h2>
+            <div className="view-header">
+              <h2>Your Teams' Matches</h2>
+              <select
+                value={filterTeamId}
+                onChange={(e) => setFilterTeamId(e.target.value)}
+              >
+                <option value="ALL">All Teams</option>
+                {favoriteTeams.map((team) => (
+                  <option key={team.team_id} value={team.team_id}>
+                    {team.team_name}
+                  </option>
+                ))}
+              </select>
+            </div>
             {loading ? (
               <p>Loading matches...</p>
             ) : favoriteTeams.length === 0 ? (
@@ -137,7 +153,7 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
               <p>No recent or upcoming matches found for your followed teams.</p>
             ) : (
               <ul>
-                {feedMatches.map((item) => (
+                {displayMatches.map((item) => (
                   <li key={item.fixture.id}>
                     <div>
                       <strong>{item.teams.home.name}</strong> {item.goals.home ?? '-'} vs{' '}
