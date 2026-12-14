@@ -10,13 +10,14 @@ function App() {
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
-  // Lifted search state so the Navbar can run searches from anywhere
+  // Lifted state so Navbar search & Dashboard sidebar share followed teams
+  const [favoriteTeams, setFavoriteTeams] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
 
-  const handleAuthSuccess = (userData, token) => {
+  const handleAuthSuccess = (userData) => {
     setIsAuthenticated(true);
     setUser(userData);
     localStorage.setItem('user', JSON.stringify(userData));
@@ -25,10 +26,11 @@ function App() {
   const handleLogout = async () => {
     setIsAuthenticated(false);
     setUser(null);
+    setFavoriteTeams([]);
     setSearchResults([]);
     setSearchQuery('');
     localStorage.removeItem('user');
-    sessionStorage.clear(); // Clear session storage to remove selected team/match
+    sessionStorage.clear();
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
   };
 
@@ -40,7 +42,7 @@ function App() {
 
     try {
       const response = await fetch(`/api/teams/search?name=${encodeURIComponent(searchQuery)}`, {
-        credentials: 'include',
+        credentials: 'include'
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to search teams');
@@ -49,6 +51,31 @@ function App() {
       setSearchError(err.message);
     } finally {
       setSearchLoading(false);
+    }
+  };
+
+  const handleFollowFromNav = async (team) => {
+    setSearchError(null);
+    try {
+      const response = await fetch('/api/favorites', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          team_id: team.id,
+          team_name: team.name,
+          team_logo_url: team.logo
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to follow team');
+
+      setFavoriteTeams((prev) => [...prev, data]);
+    } catch (err) {
+      setSearchError(err.message);
     }
   };
 
@@ -63,36 +90,83 @@ function App() {
         <div className="navbar-inner">
           <div className="nav-left">
             <span className="nav-brand">⚽ PitchPulse</span>
-            <form className="nav-search" onSubmit={handleSearch}>
-              <div className="search-input-wrapper">
-                <svg
-                className="search-icon"
-                xmlns="http://w3.org"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-              type="text"
-              placeholder={searchLoading ? 'Searching...' : 'Search PitchPulse'}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              disabled={searchLoading}
-              />
-              </div>
-            </form>
+
+            <div className="search-container">
+              <form className="nav-search" onSubmit={handleSearch}>
+                <div className="search-input-wrapper">
+                  <svg
+                    className="search-icon"
+                    xmlns="http://w3.org"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="text"
+                    placeholder={searchLoading ? 'Searching...' : 'Search clubs...'}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    disabled={searchLoading}
+                  />
+                  {searchResults.length > 0 && (
+                    <button
+                      type="button"
+                      className="search-clear-btn"
+                      onClick={() => {
+                        setSearchResults([]);
+                        setSearchQuery('');
+                      }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              {/* Floating Search Results Dropdown */}
+              {searchResults.length > 0 && (
+                <div className="search-dropdown">
+                  {searchResults.map((team) => {
+                    const isAlreadyFollowing = favoriteTeams.some(
+                      (fav) => fav.team_id === team.id
+                    );
+                    return (
+                      <div key={team.id} className="search-dropdown-item">
+                        <div className="team-info">
+                          {team.logo && <img src={team.logo} alt={team.name} />}
+                          <div>
+                            <div className="dropdown-team-name">{team.name}</div>
+                            <div className="dropdown-team-country">{team.country}</div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className={`btn-sm ${isAlreadyFollowing ? 'btn-secondary' : ''}`}
+                          disabled={isAlreadyFollowing}
+                          onClick={() => handleFollowFromNav(team)}
+                        >
+                          {isAlreadyFollowing ? '✓ Following' : '+ Follow'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="nav-user">
-            <span>Hi, <strong>{user?.username}</strong></span>
+            <span>
+              Hi, <strong>{user?.username}</strong>
+            </span>
             <button type="button" className="btn-secondary" onClick={handleLogout}>
               Logout
             </button>
@@ -100,14 +174,13 @@ function App() {
         </div>
       </header>
 
-      {/* Centered Content Area */}
+      {/* Centered 2-Column Content Area */}
       <main className="main-content">
         <Dashboard
           user={user}
-          token={localStorage.getItem('token')}
-          searchResults={searchResults}
-          setSearchResults={setSearchResults}
           searchError={searchError}
+          favoriteTeams={favoriteTeams}
+          setFavoriteTeams={setFavoriteTeams}
         />
       </main>
     </div>

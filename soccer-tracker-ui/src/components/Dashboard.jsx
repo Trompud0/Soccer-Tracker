@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import TeamFixtures from './TeamFixtures';
 import MatchDetails from './MatchDetails';
 
-export default function Dashboard({ user, searchResults, setSearchResults, searchError }) {
-  const [favoriteTeams, setFavoriteTeams] = useState([]);
+export default function Dashboard({ user, searchError, favoriteTeams, setFavoriteTeams }) {
+  const [feedMatches, setFeedMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -16,7 +16,7 @@ export default function Dashboard({ user, searchResults, setSearchResults, searc
     return sessionStorage.getItem('selectedMatchId') || null;
   });
 
-  // Save selectedTeam & selectedMatchId to sessionStorage so refresh keeps your place
+  // Keep selectedTeam & selectedMatchId synced with sessionStorage
   useEffect(() => {
     if (selectedTeam) {
       sessionStorage.setItem('selectedTeam', JSON.stringify(selectedTeam));
@@ -33,27 +33,15 @@ export default function Dashboard({ user, searchResults, setSearchResults, searc
     }
   }, [selectedMatchId]);
 
-  // If user searches from the navbar while inside a team/match view, return to show results
-  useEffect(() => {
-    if (searchResults.length > 0) {
-      setSelectedMatchId(null);
-      setSelectedTeam(null);
-    }
-  }, [searchResults]);
-
+  // 1. Fetch followed teams on load
   useEffect(() => {
     const fetchFavorites = async () => {
-
       try {
         const response = await fetch('/api/favorites', {
           method: 'GET',
           credentials: 'include'
         });
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch favorites');
-        }
-
+        if (!response.ok) throw new Error('Failed to fetch favorites');
         const data = await response.json();
         setFavoriteTeams(data);
       } catch (err) {
@@ -64,146 +52,150 @@ export default function Dashboard({ user, searchResults, setSearchResults, searc
     };
 
     fetchFavorites();
-  }, []);
+  }, [setFavoriteTeams]);
 
-  const handleFollow = async (teamId) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const teamObj = searchResults.find((team) => team.id === teamId);
-      const response = await fetch('/api/favorites', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          team_id: teamId,
-          team_name: teamObj.name,
-          team_logo_url: teamObj.logo
-        })
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to follow team');
+  // 2. Fetch recent/upcoming matches for all followed teams for the main feed
+  useEffect(() => {
+    const fetchFeedMatches = async () => {
+      if (favoriteTeams.length === 0) {
+        setFeedMatches([]);
+        return;
       }
 
-      setFavoriteTeams((prev) => [...prev, data]);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+      try {
+          const responses = await Promise.all(
+          favoriteTeams.map(async (fav) => {
+            const res = await fetch(`/api/teams/${fav.team_id}/fixtures`, {
+              credentials: 'include'
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            // Handle whether your backend returns an array directly or { fixtures: [...] } / { data: [...] }
+            return Array.isArray(data) ? data : data.fixtures || data.data || [];
+          })
+        );
+
+        const allMatches = responses.flat().filter((m) => m?.fixture?.id);
+        const uniqueMatches = Array.from(
+          new Map(allMatches.map((m) => [m.fixture.id, m])).values()
+        );
+        uniqueMatches.sort((a, b) => new Date(b.fixture.date) - new Date(a.fixture.date));
+
+        setFeedMatches(uniqueMatches.slice(0, 15));
+      } catch (err) {
+        console.error('Error building feed:', err);
+      }
+    };
+
+    fetchFeedMatches();
+  }, [favoriteTeams]);
 
   const handleUnfollow = async (teamId) => {
-    setLoading(true);
     setError(null);
-
     try {
       const response = await fetch(`/api/favorites/${teamId}`, {
         method: 'DELETE',
         credentials: 'include'
       });
-
       const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to unfollow team');
-      }
+      if (!response.ok) throw new Error(data.error || 'Failed to unfollow team');
 
       setFavoriteTeams((prev) => prev.filter((team) => team.team_id !== teamId));
+      if (selectedTeam?.team_id === teamId) setSelectedTeam(null);
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
     }
   };
 
-  if (selectedMatchId) {
-    return (
-      <MatchDetails
-        fixtureId={selectedMatchId}
-        onBack={() => setSelectedMatchId(null)}
-      />
-    );
-  }
-
-  if (selectedTeam) {
-    return (
-      <TeamFixtures
-        selectedTeam={selectedTeam}
-        onBack={() => setSelectedTeam(null)}
-        onSelectMatch={(id) => setSelectedMatchId(id)}
-      />
-    );
-  }
-
   return (
-    <div className="dashboard">
-      {loading && <p>Loading...</p>}
-      {(error || searchError) && <p className="error">{error || searchError}</p>}
+    <div className="dashboard-grid">
+      {/* LEFT COLUMN: Main Feed, Team Schedule, or Match Details */}
+      <div className="main-feed">
+        {(error || searchError) && <p className="error">{error || searchError}</p>}
 
-      {/* SEARCH RESULTS (Shows at top when active) */}
-      {searchResults.length > 0 && (
-        <section>
-          <div className="view-header">
-            <h2>Search Results</h2>
-            <button type="button" className="btn-secondary" onClick={() => setSearchResults([])}>
-              Clear Results
-            </button>
-          </div>
-          <ul>
-            {searchResults.map((team) => (
-              <li key={team.id}>
-                <div className="team-info">
-                  {team.logo && <img src={team.logo} alt={team.name} />}
-                  <span>
-                    {team.name} ({team.country})
-                  </span>
-                </div>
-                <button type="button" onClick={() => handleFollow(team.id)}>
-                  Follow
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* FOLLOWED TEAMS */}
-      <section>
-        <h2>Your Followed Teams</h2>
-        {favoriteTeams.length === 0 ? (
-          <p>
-            You aren't following any teams yet! Search for your favorite club in the bar above to start tracking their season.
-          </p>
+        {selectedMatchId ? (
+          <MatchDetails
+            fixtureId={selectedMatchId}
+            onBack={() => setSelectedMatchId(null)}
+          />
+        ) : selectedTeam ? (
+          <TeamFixtures
+            selectedTeam={selectedTeam}
+            onBack={() => setSelectedTeam(null)}
+            onSelectMatch={(id) => setSelectedMatchId(id)}
+          />
         ) : (
-          <ul>
-            {favoriteTeams.map((fav) => (
-              <li key={fav.team_id}>
-                <div className="team-info">
-                  {fav.team_logo_url && <img src={fav.team_logo_url} alt={fav.team_name} />}
-                  <span>{fav.team_name}</span>
-                </div>
-                <div className="btn-group">
+          <section>
+            <h2>Your Teams' Matches</h2>
+            {loading ? (
+              <p>Loading matches...</p>
+            ) : favoriteTeams.length === 0 ? (
+              <p>
+                Search for a club in the top bar and click <strong>+ Follow</strong> to see their matches here!
+              </p>
+            ) : feedMatches.length === 0 ? (
+              <p>No recent or upcoming matches found for your followed teams.</p>
+            ) : (
+              <ul>
+                {feedMatches.map((item) => (
+                  <li key={item.fixture.id}>
+                    <div>
+                      <strong>{item.teams.home.name}</strong> {item.goals.home ?? '-'} vs{' '}
+                      {item.goals.away ?? '-'} <strong>{item.teams.away.name}</strong>
+                      <div className="dropdown-team-country">
+                        {new Date(item.fixture.date).toLocaleDateString()} • {item.fixture.status.short}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-sm"
+                      onClick={() => setSelectedMatchId(item.fixture.id)}
+                    >
+                      Match Details
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+      </div>
+
+      {/* RIGHT COLUMN: Compact Following Sidebar */}
+      <aside className="sidebar-card">
+        <section>
+          <h2>Following ({favoriteTeams.length})</h2>
+          {favoriteTeams.length === 0 ? (
+            <p className="dropdown-team-country">No teams followed yet.</p>
+          ) : (
+            <ul>
+              {favoriteTeams.map((fav) => (
+                <li key={fav.team_id} className="sidebar-team-row">
+                  <div
+                    className="team-info"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      setSelectedMatchId(null);
+                      setSelectedTeam(fav);
+                    }}
+                  >
+                    {fav.team_logo_url && <img src={fav.team_logo_url} alt={fav.team_name} />}
+                    <span>{fav.team_name}</span>
+                  </div>
                   <button
                     type="button"
-                    className="btn-danger"
+                    className="btn-danger btn-sm"
+                    title="Unfollow"
                     onClick={() => handleUnfollow(fav.team_id)}
                   >
-                    Unfollow
+                    ✕
                   </button>
-                  <button type="button" onClick={() => setSelectedTeam(fav)}>
-                    View Fixtures
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </aside>
     </div>
   );
 }

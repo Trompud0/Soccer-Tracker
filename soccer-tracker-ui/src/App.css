@@ -87,6 +87,111 @@ body {
   color: #22c55e; /* Lights up green when typing! */
 }
 
+/* Navbar Floating Search Dropdown */
+.search-container {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 0.65rem;
+  background: transparent;
+  color: #94a3b8;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.85rem;
+}
+
+.search-clear-btn:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.15);
+  color: #f8fafc;
+  transform: none;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: 100%;
+  max-height: 340px;
+  overflow-y: auto;
+  background-color: #162032;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  z-index: 200;
+  padding: 0.4rem;
+}
+
+.search-dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.search-dropdown-item:hover {
+  background-color: #1e293b;
+}
+
+.search-dropdown-item img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.dropdown-team-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.dropdown-team-country {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+/* 2-Column Dashboard Grid (Main Feed Left, Compact Sidebar Right) */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Stack neatly on mobile screens */
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebar-card {
+  position: sticky;
+  top: 5.25rem;
+}
+
+.sidebar-team-row {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.sidebar-team-row img {
+  width: 22px;
+  height: 22px;
+}
+
 /* Centered Page Container Below Header */
 .main-content {
   max-width: 1040px;
@@ -177,13 +282,6 @@ h2 {
 .auth-toggle {
   width: 100%;
   margin-top: 0.85rem;
-}
-
-/* Dashboard Search Form (Horizontal) */
-.dashboard form {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
 }
 
 input {
