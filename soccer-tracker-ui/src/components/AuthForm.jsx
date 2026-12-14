@@ -18,6 +18,7 @@ export default function AuthForm({ onAuthSuccess }) {
       const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
       const response = await fetch(endpoint, {
         method: 'POST',
+        credentials: 'include', // Important for sending cookies
         headers: {
           'Content-Type': 'application/json',
         },
@@ -30,7 +31,7 @@ export default function AuthForm({ onAuthSuccess }) {
           throw new Error(data.error || `Server error: ${response.status}`);
       }
 
-      onAuthSuccess(data.user, data.token); // Call the onAuthSuccess prop with user data and token
+      onAuthSuccess(data.user); // Call the onAuthSuccess prop with user data
     } catch (error) {
       setError(error.message || 'An error occurred. Please try again.');
     } finally {

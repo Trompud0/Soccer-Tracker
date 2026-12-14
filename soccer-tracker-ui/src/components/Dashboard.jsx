@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import TeamFixtures from './TeamFixtures';
 import MatchDetails from './MatchDetails';
 
-export default function Dashboard({ user, token, searchResults, setSearchResults, searchError }) {
+export default function Dashboard({ user, searchResults, setSearchResults, searchError }) {
   const [favoriteTeams, setFavoriteTeams] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -43,19 +43,11 @@ export default function Dashboard({ user, token, searchResults, setSearchResults
 
   useEffect(() => {
     const fetchFavorites = async () => {
-      const authToken = token || localStorage.getItem('token');
-      if (!authToken) {
-        setError('No token found');
-        setLoading(false);
-        return;
-      }
 
       try {
         const response = await fetch('/api/favorites', {
           method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${authToken}`
-          }
+          credentials: 'include'
         });
 
         if (!response.ok) {
@@ -72,7 +64,7 @@ export default function Dashboard({ user, token, searchResults, setSearchResults
     };
 
     fetchFavorites();
-  }, [token]);
+  }, []);
 
   const handleFollow = async (teamId) => {
     setLoading(true);
@@ -82,9 +74,9 @@ export default function Dashboard({ user, token, searchResults, setSearchResults
       const teamObj = searchResults.find((team) => team.id === teamId);
       const response = await fetch('/api/favorites', {
         method: 'POST',
+        credentials: 'include',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           team_id: teamId,
@@ -113,9 +105,7 @@ export default function Dashboard({ user, token, searchResults, setSearchResults
     try {
       const response = await fetch(`/api/favorites/${teamId}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        credentials: 'include'
       });
 
       const data = await response.json();

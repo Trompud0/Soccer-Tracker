@@ -7,9 +7,7 @@ const MatchDetails = ({ fixtureId, onBack }) => {
             try {
                 const response = await fetch(`/api/matches/${fixtureId}`, {
                     method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
-                    }
+                    credentials: 'include'
                 });
 
                 if (!response.ok) {

@@ -4,9 +4,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export const verifyToken = (req, res, next) => {
-    // 1. Look for the token in the request headers (Format: "Bearer <token>")
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    // 1. Look for the token in the request cookies
+    const token = req.cookies?.token;
 
     // If no token is provided, block them
     if (!token) {

@@ -1,10 +1,11 @@
 import express from 'express';
 import { query } from '../db.js';
+import { verifyToken } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
 // GET /api/matches/:fixtureId
-router.get('/:fixtureId', async (req, res) => {
+router.get('/:fixtureId', verifyToken, async (req, res) => {
     const { fixtureId } = req.params;
 
     try {

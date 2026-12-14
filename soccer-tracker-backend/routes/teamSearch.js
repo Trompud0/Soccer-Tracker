@@ -1,12 +1,13 @@
 import express, { raw } from 'express';
 import { query } from '../db.js';
+import { verifyToken } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
 // ==========================================
 // 1. SEARCH TEAMS BY NAME (GET /api/teams/search?name=arsenal)
 // ==========================================
-router.get('/search', async (req, res) => {
+router.get('/search', verifyToken, async (req, res) => {
     const { name } = req.query;
 
     if (!name || name.length < 3) {
@@ -47,7 +48,7 @@ router.get('/search', async (req, res) => {
 // ==========================================
 // 2. GET TEAM SEASON FIXTURES (GET /api/teams/:teamId/fixtures?season=2024)
 // ==========================================
-router.get('/:teamId/fixtures', async (req, res) => {
+router.get('/:teamId/fixtures', verifyToken, async (req, res) => {
     const { teamId } = req.params;
     const season = req.query.season || 2024;
 

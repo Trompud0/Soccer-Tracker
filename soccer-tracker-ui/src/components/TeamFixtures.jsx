@@ -15,9 +15,7 @@ const TeamFixtures = ({ selectedTeam, onBack, onSelectMatch }) => {
       try {
         const response = await fetch(`/api/teams/${selectedTeam.team_id}/fixtures`, {
           method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
+          credentials: 'include'
         });
 
         const data = await response.json();

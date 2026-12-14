@@ -5,8 +5,16 @@ import { query } from '../db.js';
 
 const router = express.Router();
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'None' : 'Lax',
+    maxAge: 3 * 60 * 60 * 1000 // 3 hours in milliseconds
+};
+
 //Registration route
-//Update this route so that a new user also receives a JWT token upon successful registration, similar to the login route. This will allow the user to be automatically logged in after registering.
 router.post('/register', async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -42,13 +50,14 @@ router.post('/register', async (req, res) => {
         const token = jwt.sign(
             { userId: createdUser.id, username: createdUser.username },
             process.env.JWT_SECRET,
-            { expiresIn: '24h' }
+            { expiresIn: '3h' }
         );
+
+        res.cookie('token', token, cookieOptions);
 
         res.status(201).json({
             message: "User registered successfully!",
             user: createdUser,
-            token
         });
 
     } catch (err) {
@@ -82,12 +91,13 @@ router.post('/login', async (req, res) => {
         const token = jwt.sign(
             { userId: user.id, username: user.username },
             process.env.JWT_SECRET,
-            { expiresIn: '24h' }
+            { expiresIn: '3h' }
         );
+        
+        res.cookie('token', token, cookieOptions);
 
         res.json({
             message: "Logged in successfully!",
-            token,
             user: {
                 id: user.id,
                 username: user.username,
@@ -99,6 +109,16 @@ router.post('/login', async (req, res) => {
         console.error("Login Error:", err.message);
         res.status(500).json({ error: "Server error during login." });
     }
+});
+
+// Logout route 
+router.post('/logout', (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax'
+    });
+    res.json({ message: "Logged out successfully!" });
 });
 
 export default router;

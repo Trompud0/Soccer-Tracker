@@ -56,23 +56,35 @@ body {
 }
 
 .nav-search {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   width: 100%;
-  max-width: 380px;
-  margin-bottom: 0; /* Overrides global form margin */
+  max-width: 360px;
+  margin-bottom: 0;
 }
 
-.nav-search input {
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px; /* Pill-shaped FotMob search input */
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.95rem;
+  color: #64748b;
+  pointer-events: none; /* Lets clicks pass straight through into the input */
+  transition: color 0.2s;
+}
+
+.search-input-wrapper input {
+  width: 100%;
+  padding: 0.55rem 1rem 0.55rem 2.5rem; /* Extra left padding makes room for the icon */
+  border-radius: 999px;
   font-size: 0.9rem;
 }
 
-.nav-search button {
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
+.search-input-wrapper:focus-within .search-icon {
+  color: #22c55e; /* Lights up green when typing! */
 }
 
 /* Centered Page Container Below Header */

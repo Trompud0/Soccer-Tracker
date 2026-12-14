@@ -4,7 +4,7 @@ import AuthForm from './components/AuthForm';
 import Dashboard from './components/Dashboard';
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('token'));
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('user'));
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('user');
     return savedUser ? JSON.parse(savedUser) : null;
@@ -19,18 +19,17 @@ function App() {
   const handleAuthSuccess = (userData, token) => {
     setIsAuthenticated(true);
     setUser(userData);
-    localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(userData));
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setIsAuthenticated(false);
     setUser(null);
     setSearchResults([]);
     setSearchQuery('');
     localStorage.removeItem('user');
-    localStorage.removeItem('token');
-    sessionStorage.clear();
+    sessionStorage.clear(); // Clear session storage to remove selected team/match
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
   };
 
   const handleSearch = async (e) => {
@@ -41,9 +40,7 @@ function App() {
 
     try {
       const response = await fetch(`/api/teams/search?name=${encodeURIComponent(searchQuery)}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
+        credentials: 'include',
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to search teams');
@@ -67,15 +64,30 @@ function App() {
           <div className="nav-left">
             <span className="nav-brand">⚽ PitchPulse</span>
             <form className="nav-search" onSubmit={handleSearch}>
+              <div className="search-input-wrapper">
+                <svg
+                className="search-icon"
+                xmlns="http://w3.org"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input
-                type="text"
-                placeholder="Search clubs (e.g., Arsenal)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+              type="text"
+              placeholder={searchLoading ? 'Searching...' : 'Search PitchPulse'}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              disabled={searchLoading}
               />
-              <button type="submit" disabled={searchLoading}>
-                {searchLoading ? '...' : 'Search'}
-              </button>
+              </div>
             </form>
           </div>
 
