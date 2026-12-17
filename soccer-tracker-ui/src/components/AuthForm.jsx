@@ -39,6 +39,30 @@ export default function AuthForm({ onAuthSuccess }) {
     }
   }
 
+  const handleDemoLogin = async () => {
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/auth/demo', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || `Server error: ${response.status}`);
+      }
+
+      onAuthSuccess(data.user);
+    } catch (error) {
+      setError(error.message || 'An error occurred. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
@@ -99,6 +123,18 @@ export default function AuthForm({ onAuthSuccess }) {
           }}
         >
           {isLogin ? 'Need an account? Register' : 'Already have an account? Login'}
+        </button>
+        <div className="demo-divider">
+          <span>or</span>
+        </div>
+
+        <button
+          type="button"
+          className="btn-demo"
+          disabled={isLoading}
+          onClick={handleDemoLogin}
+        >
+          ⚡ Try 1-Click Demo Account
         </button>
       </div>
     </div>

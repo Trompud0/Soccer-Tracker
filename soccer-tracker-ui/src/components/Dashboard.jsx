@@ -130,7 +130,7 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
         ) : (
           <section>
             <div className="view-header">
-              <h2>Your Teams' Matches</h2>
+              <h2>Following (2024-2025)</h2>
               <select
                 value={filterTeamId}
                 onChange={(e) => setFilterTeamId(e.target.value)}

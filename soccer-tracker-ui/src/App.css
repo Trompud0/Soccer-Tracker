@@ -252,6 +252,7 @@ h2 {
   border: 1px solid #263449;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   display: flex;
+  margin-top: 2.25rem;
   flex-direction: column;
   align-items: center;
 }
@@ -460,4 +461,39 @@ li img {
   border-radius: 10px;
   margin-bottom: 1rem;
   font-size: 0.9rem;
+}
+
+/* Demo Account Divider & Button */
+.demo-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.8rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.demo-divider::before,
+.demo-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #263449;
+}
+
+.demo-divider span {
+  padding: 0 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.btn-demo {
+  width: 100%;
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.btn-demo:hover:not(:disabled) {
+  background-color: rgba(56, 189, 248, 0.24);
 }

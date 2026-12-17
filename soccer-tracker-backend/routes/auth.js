@@ -121,4 +121,54 @@ router.post('/logout', (req, res) => {
     res.json({ message: "Logged out successfully!" });
 });
 
+// A one click demo account
+router.post('/demo', async (req, res) => {
+    const demoEmail = 'demo@pitchpulse.com';
+    const demoUsername = 'demoscout';
+
+    try {
+      let userResult = await query('SELECT * FROM users WHERE email = $1', [demoEmail]); 
+      let demoUser;
+      
+      if (userResult.rows.length === 0) {
+        const randomHash = await bcrypt.hash('demo_account_secret_key', 10);
+        const createdUser = await query(
+          'INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email',
+          [demoUsername, demoEmail, randomHash]
+        );
+        demoUser = createdUser.rows[0];
+
+        await query(
+            `INSERT INTO followed_teams (user_id, team_id, team_name, team_logo_url)
+            VALUES ($1, 42, 'Arsenal', 'https://media.api-sports.io/football/teams/42.png'),
+                    ($1, 529, 'Barcelona', 'https://media.api-sports.io/football/teams/529.png')
+            ON CONFLICT DO NOTHING`,
+            [demoUser.id]
+        );
+      } else {
+        demoUser = userResult.rows[0];
+      }
+
+        const token = jwt.sign(
+            { userId: demoUser.id, username: demoUser.username },
+            process.env.JWT_SECRET,
+            { expiresIn: '3h' }
+        );
+
+        res.cookie('token', token, cookieOptions);
+
+        res.json({
+            message: "Demo login successful!",
+            user: {
+                id: demoUser.id,
+                username: demoUser.username,
+                email: demoUser.email
+            }
+        });
+    } catch (err) {
+        console.error("Demo Login Error:", err.message);
+        res.status(500).json({ error: "Server error during demo login." });
+    }
+});
+
 export default router;
