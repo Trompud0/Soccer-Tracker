@@ -4,7 +4,6 @@ const TeamFixtures = ({ selectedTeam, onBack, onSelectMatch }) => {
   const [fixtures, setFixtures] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   useEffect(() => {
     if (!selectedTeam) return;
@@ -14,7 +13,7 @@ const TeamFixtures = ({ selectedTeam, onBack, onSelectMatch }) => {
       setError(null);
 
       try {
-        const response = await fetch(`${API_BASE_URL}/api/teams/${selectedTeam.team_id}/fixtures`, {
+        const response = await fetch(`/api/teams/${selectedTeam.team_id}/fixtures`, {
           method: 'GET',
           credentials: 'include'
         });

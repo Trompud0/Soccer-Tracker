@@ -16,7 +16,6 @@ function App() {
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   const handleAuthSuccess = (userData) => {
     setIsAuthenticated(true);
@@ -32,7 +31,7 @@ function App() {
     setSearchQuery('');
     localStorage.removeItem('user');
     sessionStorage.clear();
-    await fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    await fetch(`/api/auth/logout`, { method: 'POST', credentials: 'include' });
   };
 
   const handleSearch = async (e) => {
@@ -42,7 +41,7 @@ function App() {
     setSearchError(null);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/teams/search?name=${encodeURIComponent(searchQuery)}`, {
+      const response = await fetch(`/api/teams/search?name=${encodeURIComponent(searchQuery)}`, {
         credentials: 'include'
       });
       const data = await response.json();
@@ -58,7 +57,7 @@ function App() {
   const handleFollowFromNav = async (team) => {
     setSearchError(null);
     try {
-      const response = await fetch(`${API_BASE_URL}/api/favorites`, {
+      const response = await fetch(`/api/favorites`, {
         method: 'POST',
         credentials: 'include',
         headers: {
