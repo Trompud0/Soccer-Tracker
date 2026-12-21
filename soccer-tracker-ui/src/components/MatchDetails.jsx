@@ -2,10 +2,11 @@ import {useState, useEffect} from 'react';
 
 const MatchDetails = ({ fixtureId, onBack }) => { 
     const [matchInfo, setMatchInfo] = useState(null);
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
     const fetchMatchDetails = async () => {
             try {
-                const response = await fetch(`/api/matches/${fixtureId}`, {
+                const response = await fetch(`${API_BASE_URL}/api/matches/${fixtureId}`, {
                     method: 'GET',
                     credentials: 'include'
                 });

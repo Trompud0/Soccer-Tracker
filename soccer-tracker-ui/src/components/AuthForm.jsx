@@ -7,6 +7,7 @@ export default function AuthForm({ onAuthSuccess }) {
   const [username, setUsername] = useState("");
   const [isLogin, setIsLogin] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -15,7 +16,7 @@ export default function AuthForm({ onAuthSuccess }) {
 
 
     try {
-      const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
+      const endpoint = isLogin ? `${API_BASE_URL}/api/auth/login` : `${API_BASE_URL}/api/auth/register`;
       const response = await fetch(endpoint, {
         method: 'POST',
         credentials: 'include', // Important for sending cookies
@@ -44,7 +45,7 @@ export default function AuthForm({ onAuthSuccess }) {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/auth/demo', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/demo`, {
         method: 'POST',
         credentials: 'include',
       });

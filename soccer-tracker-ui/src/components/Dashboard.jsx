@@ -17,6 +17,8 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
     return sessionStorage.getItem('selectedMatchId') || null;
   });
 
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+
   // Keep selectedTeam & selectedMatchId synced with sessionStorage
   useEffect(() => {
     if (selectedTeam) {
@@ -38,7 +40,7 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
   useEffect(() => {
     const fetchFavorites = async () => {
       try {
-        const response = await fetch('/api/favorites', {
+        const response = await fetch(`${API_BASE_URL}/api/favorites`, {
           method: 'GET',
           credentials: 'include'
         });
@@ -66,7 +68,7 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
       try {
           const responses = await Promise.all(
           favoriteTeams.map(async (fav) => {
-            const res = await fetch(`/api/teams/${fav.team_id}/fixtures`, {
+            const res = await fetch(`${API_BASE_URL}/api/teams/${fav.team_id}/fixtures`, {
               credentials: 'include'
             });
             if (!res.ok) return [];
@@ -94,7 +96,7 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
   const handleUnfollow = async (teamId) => {
     setError(null);
     try {
-      const response = await fetch(`/api/favorites/${teamId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/favorites/${teamId}`, {
         method: 'DELETE',
         credentials: 'include'
       });
