@@ -5,6 +5,7 @@ import MatchDetails from './MatchDetails';
 export default function Dashboard({ user, searchError, favoriteTeams, setFavoriteTeams }) {
   const [feedMatches, setFeedMatches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isSlowStart, setIsSlowStart] = useState(false);
   const [error, setError] = useState(null);
   const [filterTeamId, setFilterTeamId] = useState('ALL'); 
 
@@ -92,6 +93,21 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
     fetchFeedMatches();
   }, [favoriteTeams]);
 
+  // 3. Handle slow start message for server booting up
+  useEffect(() => {
+    if (!loading) { 
+      setIsSlowStart(false);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setIsSlowStart(true);
+    }, 5000);
+
+    return () => clearTimeout(timer);
+
+  }, [loading]);
+
   const handleUnfollow = async (teamId) => {
     setError(null);
     try {
@@ -145,7 +161,12 @@ export default function Dashboard({ user, searchError, favoriteTeams, setFavorit
               </select>
             </div>
             {loading ? (
-              <p>Loading matches...</p>
+              <p>
+                {isSlowStart ? 
+                  'Waiting for server to boot up...'
+                  : 'Loading matches...'
+                }
+              </p>
             ) : favoriteTeams.length === 0 ? (
               <p>
                 Search for a club in the top bar and click <strong>+ Follow</strong> to see their matches here!
