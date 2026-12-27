@@ -26,6 +26,11 @@ router.get('/search', verifyToken, async (req, res) => {
 
         const apiData = await apiResponse.json();
 
+        if (apiData.errors && Object.keys(apiData.errors).length > 0) {
+            console.error('API-Football error:', apiData.errors);
+            return res.status(502).json({ error: Object.values(apiData.errors)[0] });
+        }
+
         // Extract the raw team data from the API response
         const rawTeams = apiData.response || [];
 
@@ -63,6 +68,10 @@ router.get('/:teamId/fixtures', verifyToken, async (req, res) => {
         );
 
         const apiData = await apiResponse.json();
+        if (apiData.errors && Object.keys(apiData.errors).length > 0) {
+            console.error('API-Football error:', apiData.errors);
+            return res.status(502).json({ error: Object.values(apiData.errors)[0] });
+        }
         const fixtures = apiData.response || [];
 
         return res.json({ count: fixtures.length, fixtures });
